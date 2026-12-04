@@ -10,9 +10,9 @@
 
 ### Démo Vercel
 
-**Ouvrir le projet : [COLLER ICI LE LIEN PUBLIC VERCEL]**
+**Ouvrir le projet : https://tunnel-project.vercel.app/
 
-**Ne communiquez pas ce document avant d'avoir remplacé ce texte par l'URL Vercel réelle et testé ce lien en production.**
+
 
 ### Comment effectuer le test hors ligne
 
@@ -28,9 +28,6 @@
 
 ### Si la démo Vercel ne fonctionne pas comme prévu
 
-Ne présentez pas un onglet vide ou un test local comme une démo publique prête. Vérifiez d'abord le build de production, le service worker, les ressources en cache et l'intégration du module au site hôte. Le serveur de développement et les adresses `localhost` / `127.0.0.1` ne sont pas des liens de démonstration accessibles au jury.
-
----
 
 ## 💻 Code source et lancement local
 
@@ -56,11 +53,7 @@ Ouvrir ensuite l'adresse locale annoncée par Vite, généralement `http://local
 
 **Voir la vidéo : [COLLER ICI LE LIEN PUBLIC DE LA VIDÉO]**
 
-Vérifiez que le lien vidéo est accessible sans compte ou autorisation spéciale. Si la vidéo n'est pas encore publiée, remplacez ce texte avant d'envoyer le document au jury.
 
-**Diaporama, narration et détails techniques :** [Dossier de présentation au jury](docs/presentation-jury.md)
-
----
 
 # Ce que vous allez découvrir
 
@@ -131,20 +124,4 @@ Les tests consignés dans le dépôt comprennent :
 - l'ouverture hors ligne de la fonctionnalité bonus Journey to 2046 reste à vérifier.
 
 Consultez les [résultats détaillés des tests](docs/offline-test-results.md) et la [correspondance avec les exigences du défi](docs/requirements-mapping.md).
-
----
-
-## Message prêt à envoyer au jury
-
-> Bonjour,  
-> Voici les éléments de notre projet **THE HUMANITY CROSSING**, réalisé pour le défi Getlink Eurotunnel — « Mission sous la Manche » :
->
-> - **Démo Vercel :** [COLLER LE LIEN VERCEL]
-> - **Code source GitHub :** https://github.com/Meleknagat/Tunnel_project
-> - **Vidéo de présentation :** [COLLER LE LIEN VIDÉO]
-> - **Dossier de présentation :** [présentation et détails](docs/presentation-jury.md)
->
-> Pour tester le mode hors ligne, ouvrez d'abord la démo Vercel avec Internet, attendez que le chargement et la préparation des ressources se terminent, puis désactivez Internet sur le même appareil et dans le même navigateur. Rechargez ensuite la page pour découvrir le parcours local et les activités.
->
-> Bonne découverte de la traversée !
 
