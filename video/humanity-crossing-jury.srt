@@ -1,0 +1,155 @@
+1
+00:00:00,600 --> 00:00:04,809
+Sous la Manche, le réseau peut ralentir, ou disparaître.
+
+2
+00:00:04,809 --> 00:00:08,567
+Avec The Humanity Crossing, la traversée continue.
+
+3
+00:00:09,717 --> 00:00:15,573
+Le défi Getlink Eurotunnel demande de préserver l'expérience quand la connexion devient instable.
+
+4
+00:00:15,573 --> 00:00:16,478
+Notre réponse :
+
+5
+00:00:16,478 --> 00:00:23,964
+transformer cette contrainte en un voyage interactif sous la Manche, pensé pour toute la famille, en français et en anglais.
+
+6
+00:00:24,964 --> 00:00:28,876
+Tant que la connexion est bonne, le module reste invisible :
+
+7
+00:00:28,876 --> 00:00:30,963
+il ne remplace pas le site hôte.
+
+8
+00:00:30,963 --> 00:00:34,418
+Ici, nous coupons réellement le réseau du navigateur.
+
+9
+00:00:34,418 --> 00:00:40,091
+L'expérience locale prend le relais, avec un accueil positif, sans dramatiser la panne.
+
+10
+00:00:40,891 --> 00:00:48,621
+La carte présente la géographie du détroit, l'itinéraire du Shuttle, la coupe sous le fond marin, puis la descente vers le tunnel.
+
+11
+00:00:51,391 --> 00:00:55,828
+Le tunnel en trois dimensions est construit avec des modèles locaux :
+
+12
+00:00:55,828 --> 00:00:59,172
+anneaux de voussoirs, rails, éclairage et caténaire.
+
+13
+00:00:59,172 --> 00:01:02,065
+La règle kilométrique indique la progression.
+
+14
+00:01:02,065 --> 00:01:04,316
+Au portail, événement numéro deux :
+
+15
+00:01:04,316 --> 00:01:07,596
+passage dans le tunnel, l'interface devient sombre.
+
+16
+00:01:08,396 --> 00:01:14,868
+Les événements portent les numéros du défi, même si le trajet les rencontre dans un autre ordre.
+
+17
+00:01:14,868 --> 00:01:15,138
+Un :
+
+18
+00:01:15,138 --> 00:01:18,037
+remous sous la Manche, une légère secousse.
+
+19
+00:01:18,037 --> 00:01:18,509
+Trois :
+
+20
+00:01:18,509 --> 00:01:22,352
+contrôle britannique, toute l'interface passe en anglais.
+
+21
+00:01:22,352 --> 00:01:22,891
+Quatre :
+
+22
+00:01:22,891 --> 00:01:24,307
+retour côté français.
+
+23
+00:01:24,907 --> 00:01:25,328
+Cinq :
+
+24
+00:01:25,328 --> 00:01:26,731
+la pause en famille.
+
+25
+00:01:26,731 --> 00:01:30,801
+Sept activités bilingues, toutes jouables sans connexion :
+
+26
+00:01:30,801 --> 00:01:41,045
+chasse au trésor, quiz France Royaume-Uni, construction du passage, mémoire, protocole de secours, régulation des trains et exploration du tunnel.
+
+27
+00:01:41,045 --> 00:01:43,150
+Ici, une vraie partie de quiz.
+
+28
+00:01:43,150 --> 00:01:46,518
+La progression reste enregistrée sur l'appareil.
+
+29
+00:01:52,918 --> 00:01:58,415
+Quand la connexion revient et reste stable, le module se retire et rend la place au site hôte.
+
+30
+00:01:59,115 --> 00:02:04,751
+Côté technique, un service worker met en cache, par version, tous les fichiers du build :
+
+31
+00:02:04,751 --> 00:02:07,727
+application, scène 3D, modèles, jeux et icônes.
+
+32
+00:02:07,727 --> 00:02:13,868
+Pour la navigation, il essaie d'abord le réseau avec un délai limité, puis sert la page en cache.
+
+33
+00:02:13,868 --> 00:02:18,111
+La connexion n'est pas jugée sur le seul indicateur du navigateur :
+
+34
+00:02:18,111 --> 00:02:25,329
+un petit fichier, jamais mis en cache, est interrogé pour distinguer en ligne, dégradé, hors ligne et reconnexion.
+
+35
+00:02:25,329 --> 00:02:32,104
+La progression est enregistrée dans IndexedDB, et une vue 2D prend le relais si la 3D n'est pas disponible.
+
+36
+00:02:32,904 --> 00:02:40,302
+Ces images viennent du build de production, chargé une première fois en ligne, puis coupé du réseau dans Chromium.
+
+37
+00:02:40,302 --> 00:02:43,546
+L'intégration au site hôte final reste à réaliser.
+
+38
+00:02:43,546 --> 00:02:44,195
+Résultat :
+
+39
+00:02:44,195 --> 00:02:48,803
+une traversée compréhensible, jouable et sauvegardée, même sans réseau.

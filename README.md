@@ -3,6 +3,8 @@
 Getlink / Eurotunnel challenge, Nuit de l'Info 2026: **Mission sous la Manche**.
 A Channel Tunnel crossing that keeps working when the network is unavailable or too slow.
 
+> **Jury :** commencez par [JURY-START-HERE.md](./JURY-START-HERE.md) pour les liens de démo, les instructions hors ligne, le dépôt et la vidéo.
+
 ```powershell
 npm install
 npm run build
@@ -50,7 +52,7 @@ src/
 │   ├── components/                   Intro, MapIntro, JourneyView, Hud, Arrival, HumanityMuseum, discovery cards…
 │   ├── scene/                        TunnelScene (lazy), parts (GLB loader/instancing), TunnelStructure, TunnelLighting, Beacons, JourneyCamera
 │   ├── fonts/                        Barlow, Barlow Condensed, IBM Plex Mono (latin woff2, OFL)
-│   └── family/                       FamilyCenter (lazy) + 4 games
+│   └── family/                       FamilyCenter (lazy) + 7 activities
 └── experiments/neon-tunnel/          earlier neon demo, kept for reference (not bundled)
 public/sw.js                          service worker; vite.config.js writes dist/precache-manifest.json
 public/assets/channel-crossing/       GLB tunnel parts (precache group "models")
@@ -63,3 +65,4 @@ scripts/build-assets.mjs              generates and compresses those GLB files
 - `docs/offline-test-results.md` — what was tested, how, and what was fixed
 - `docs/sources.md` — sources for every fact in the games
 - `docs/design-direction.md` — art direction, tokens, components, motion rules
+- `docs/presentation-jury.md` — slide content, speaker notes, offline architecture, demo flow, and verified limitations
