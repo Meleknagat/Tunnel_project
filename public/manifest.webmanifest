@@ -1,0 +1,14 @@
+{
+  "name": "HUMANITY 2046 — The Humanity Crossing",
+  "short_name": "Crossing",
+  "description": "Mission sous la Manche: an offline-ready 3D Channel Tunnel crossing.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ece8de",
+  "theme_color": "#ece8de",
+  "lang": "fr",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

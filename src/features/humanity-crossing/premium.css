@@ -1,0 +1,503 @@
+:root {
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-cinema: cubic-bezier(.76, 0, .24, 1);
+  --premium-shadow: 0 24px 80px rgba(0, 0, 0, .16);
+  --glass: rgba(246, 243, 236, .82);
+}
+
+[data-theme="dark"] {
+  --glass: rgba(26, 31, 29, .88);
+  --premium-shadow: 0 24px 80px rgba(0, 0, 0, .38);
+}
+
+.hc {
+  background:
+    radial-gradient(circle at 82% 12%, rgba(200, 54, 27, .07), transparent 24rem),
+    var(--paper);
+  overflow-x: hidden;
+}
+
+.hc::before {
+  content: "";
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  pointer-events: none;
+  opacity: .035;
+  background-image:
+    repeating-radial-gradient(circle at 17% 32%, transparent 0, transparent 2px, rgba(255,255,255,.9) 3px, transparent 4px);
+  background-size: 7px 7px;
+  mix-blend-mode: soft-light;
+}
+
+.page,
+.arrival,
+.recovery-screen {
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, .38), transparent 18rem),
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+}
+
+.masthead,
+.hud {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  background: var(--glass);
+}
+
+.masthead {
+  border-bottom-color: color-mix(in srgb, var(--ink) 28%, transparent);
+}
+
+.brand__mark {
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+}
+
+.intro__hero {
+  isolation: isolate;
+}
+
+.intro__hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: clamp(18rem, 42vw, 38rem);
+  aspect-ratio: 1;
+  left: -12%;
+  top: -18%;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3rem color-mix(in srgb, var(--rule) 35%, transparent),
+    0 0 0 8rem color-mix(in srgb, var(--rule) 18%, transparent);
+  opacity: .45;
+  pointer-events: none;
+}
+
+.display {
+  max-width: 8ch;
+  text-wrap: balance;
+  text-shadow: 0 1px 0 var(--paper);
+}
+
+.intro__side {
+  gap: 1.1rem;
+}
+
+.sheet,
+.card,
+.family,
+.discovery-card,
+.pause-card,
+.settings {
+  border-radius: 2px;
+  box-shadow: var(--premium-shadow);
+}
+
+.sheet--quiet,
+.offline-card,
+.board-panel,
+.route-sheet,
+.discovery-card,
+.pause-card {
+  border-color: color-mix(in srgb, var(--ink) 68%, transparent);
+}
+
+.choice__option,
+.level-card,
+.game-card,
+.answer,
+.tray__item,
+.memory-card {
+  border-radius: 3px;
+  transition:
+    transform .22s var(--ease-out),
+    box-shadow .22s var(--ease-out),
+    border-color .22s var(--ease-out),
+    background-color .22s var(--ease-out);
+}
+
+.choice__option:hover,
+.level-card:hover,
+.game-card:hover,
+.answer:hover,
+.tray__item:hover {
+  border-color: var(--signal);
+}
+
+.choice__option.is-selected {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--signal) 11%, var(--sheet)), var(--sheet));
+  box-shadow: inset 4px 0 0 var(--signal);
+}
+
+.button {
+  min-height: 44px;
+  border-radius: 2px;
+  letter-spacing: .04em;
+  transition:
+    transform .18s var(--ease-out),
+    box-shadow .18s var(--ease-out),
+    background-color .18s var(--ease-out);
+}
+
+.button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+}
+
+.button--primary {
+  background: linear-gradient(135deg, var(--signal), color-mix(in srgb, var(--signal) 78%, #7d1309));
+}
+
+.icon-button,
+.plate-button,
+.counter-button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 2px;
+}
+
+.drawing,
+.treasure__scene,
+.build__board,
+.memory {
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: var(--premium-shadow);
+}
+
+.drawing {
+  background: var(--sheet);
+}
+
+.map-intro {
+  background: #09100f;
+}
+
+.map-intro__panel {
+  background: var(--glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 4px;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, .32);
+}
+
+.map-intro__visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(3, 8, 8, .2), transparent 45%),
+    radial-gradient(circle at 50% 55%, transparent 20%, rgba(3, 8, 8, .32) 100%);
+  pointer-events: none;
+}
+
+.journey__stage {
+  background:
+    radial-gradient(circle at 50% 48%, #26302e 0, #111716 58%, #060808 100%);
+}
+
+.journey__stage canvas {
+  filter: saturate(.88) contrast(1.08);
+}
+
+.route-sheet {
+  bottom: 96px;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 3px;
+  box-shadow: var(--premium-shadow);
+}
+
+.inspect-prompt,
+.pause-card,
+.discovery-card,
+.bulletin,
+.settings,
+.family {
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.inspect-prompt {
+  border-radius: 4px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .28);
+  background: rgba(14, 18, 17, .92);
+  color: #f6f3ec;
+}
+
+.inspect-prompt__beacon {
+  box-shadow: 0 0 0 8px rgba(255, 90, 54, .12), 0 0 32px rgba(255, 90, 54, .7);
+}
+
+.pause-screen,
+.modal-backdrop {
+  background: rgba(5, 8, 8, .68);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.family {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--sheet) 94%, var(--signal) 6%), var(--sheet));
+  border-radius: 5px;
+  max-height: calc(100dvh - 3rem);
+}
+
+.family__bar {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.game-grid {
+  gap: 1.2rem;
+}
+
+.game-card {
+  min-height: 156px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.game-card--flagship {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(200,54,27,.13), transparent 12rem),
+    var(--sheet);
+}
+
+.game-card__icon {
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--signal) 10%, transparent), transparent 70%);
+}
+
+.game-card:hover {
+  transform: translateY(-5px) scale(1.006);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .14);
+}
+
+.treasure__scene {
+  position: relative;
+  background: #17201e;
+  border: 1px solid var(--ink);
+  min-height: 420px;
+}
+
+.treasure__art {
+  filter: saturate(.72) contrast(1.08);
+}
+
+.hidden-object {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: 50%;
+  background: rgba(12, 18, 17, .86);
+  color: #ff7357;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .32);
+  backdrop-filter: blur(8px);
+  transform: translate(-50%, -50%);
+}
+
+.hidden-object.is-hint {
+  animation: beacon-pulse 1s var(--ease-out) infinite alternate;
+  box-shadow: 0 0 0 12px rgba(255,90,54,.12), 0 0 36px rgba(255,90,54,.8);
+}
+
+@keyframes beacon-pulse {
+  to { transform: translate(-50%, -50%) scale(1.16); }
+}
+
+.inventory button {
+  border-radius: 50%;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .08);
+}
+
+.answers {
+  display: grid;
+  gap: .8rem;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.answer {
+  min-height: 64px;
+  padding: 1rem 1.2rem;
+  background: var(--sheet);
+  text-align: left;
+  font-size: 1.05rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .06);
+}
+
+.answer.is-right {
+  background: color-mix(in srgb, var(--exit) 12%, var(--sheet));
+  border-color: var(--exit);
+}
+
+.answer.is-wrong {
+  background: color-mix(in srgb, var(--signal) 12%, var(--sheet));
+  border-color: var(--signal);
+}
+
+.build__board {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255,255,255,.06), transparent 16rem),
+    #171d1b;
+}
+
+.slot {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.55);
+  background: rgba(10,14,13,.82);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  backdrop-filter: blur(8px);
+}
+
+.tray__item {
+  background: var(--sheet);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .06);
+}
+
+.memory {
+  perspective: 1200px;
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--sheet) 92%, var(--ink) 8%);
+  padding: .8rem;
+}
+
+.memory-card {
+  border: 0;
+  background: transparent;
+  transform-style: preserve-3d;
+}
+
+.memory-card__inner {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .12);
+  transition: transform .55s var(--ease-cinema);
+}
+
+.memory-card.is-open .memory-card__inner,
+.memory-card.is-matched .memory-card__inner {
+  transform: rotateY(180deg);
+}
+
+.memory-card__back,
+.memory-card__front {
+  backface-visibility: hidden;
+}
+
+.memory-card__front {
+  transform: rotateY(180deg);
+  border-radius: 3px;
+}
+
+.complete-banner,
+.reveal-card,
+.feedback {
+  border-radius: 3px;
+  box-shadow: var(--premium-shadow);
+}
+
+.arrival__card {
+  max-width: 980px;
+  margin-inline: auto;
+  background:
+    radial-gradient(circle at 88% 10%, color-mix(in srgb, var(--signal) 8%, transparent), transparent 24rem),
+    var(--sheet);
+}
+
+.arrival__stats {
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .08);
+}
+
+.bulletins {
+  z-index: 70;
+}
+
+.bulletin {
+  border-radius: 3px;
+  background: var(--glass);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .22);
+  animation: bulletin-in .42s var(--ease-out);
+}
+
+@keyframes bulletin-in {
+  from { opacity: 0; transform: translateX(28px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.scene-loading,
+.overlay-loading {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.08), transparent 18rem),
+    #080b0a;
+  color: #f6f3ec;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  .intro__hero::before {
+    display: none;
+  }
+
+  .intro__side,
+  .family__content {
+    gap: .8rem;
+  }
+
+  .sheet,
+  .card {
+    box-shadow: 0 10px 34px rgba(0, 0, 0, .1);
+  }
+
+  .hud {
+    min-height: 58px;
+  }
+
+  .route-sheet {
+    bottom: 72px;
+  }
+
+  .family {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .game-card {
+    min-height: 180px;
+  }
+
+  .treasure__scene {
+    min-height: 340px;
+  }
+
+  .hidden-object {
+    width: 40px;
+    height: 40px;
+  }
+
+  .memory {
+    padding: .45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .choice__option,
+  .level-card,
+  .game-card,
+  .answer,
+  .tray__item,
+  .memory-card__inner,
+  .bulletin {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
