@@ -1,5 +1,21 @@
 # Offline test results
 
+## Run 3 — 2026-12-04, latest production build
+
+`npm run build` + `npm run preview` on a fresh origin, tested in Chromium with its network
+emulation. Build passed; Vite still reports the existing large lazy 3D chunk warning.
+
+| Scenario | Steps | Result |
+|---|---|---|
+| A — cache readiness | Open online and wait for the service worker | ✅ worker active; app 13/13, 3D 6/6, models 9/9, games 2/2, icons 2/2; "Prêt hors connexion" |
+| B — network lost | Enable browser offline mode | ✅ network indicator changed to "Hors ligne"; app and cache status remained available |
+| B — offline reload and 3D | Reload offline, open Family Center and Treasure Hunt | ✅ cached shell loaded; 3D treasure canvas rendered from cached assets |
+| D — reconnection | Restore browser network | ✅ "Hors ligne" → "Reconnexion" → "En ligne" without reloading |
+| Family games offline | On the previous production build (game code unchanged by this run's GSAP guard), play through each game | ✅ quiz result after six questions; Build Crossing level 1 complete and level 2 available; Memory 6/6 pairs; Treasure Hunt 8/8 |
+
+The latest build also includes a guard to skip the GSAP card animation on game-detail screens,
+where the game cards are not rendered.
+
 ## Run 2 — 2026-12-04, after the "Carnet de traversée" redesign
 
 Production build (`npm run build` + `npm run preview`) in the desktop app's built-in Chromium.

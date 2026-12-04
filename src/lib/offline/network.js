@@ -10,6 +10,9 @@ const RETRY_MS = [4000, 8000, 15000, 30000]; // backoff while degraded or offlin
 export function startNetworkMonitor(onChange) {
   let state = navigator.onLine ? "online" : "offline";
   let timer;
+  let settleTimer;
+  let activeController;
+  let probeSequence = 0;
   let failures = 0;
   let stopped = false;
   const set = (next) => {
@@ -28,38 +31,59 @@ export function startNetworkMonitor(onChange) {
   };
 
   async function probe() {
+    if (stopped || activeController) return;
     if (!navigator.onLine) {
+      failures += 1;
       set("offline");
       return schedule();
     }
+
+    const sequence = ++probeSequence;
     const controller = new AbortController();
+    activeController = controller;
     const abort = setTimeout(() => controller.abort(), TIMEOUT_MS);
     const started = performance.now();
     try {
       const response = await fetch(`${PROBE_URL}?t=${Date.now()}`, { cache: "no-store", signal: controller.signal });
       if (!response.ok) throw new Error(String(response.status));
+      if ((await response.text()).trim() !== "ok") throw new Error("invalid probe response");
+      if (stopped || sequence !== probeSequence) return;
       const wasDown = state === "offline" || state === "degraded";
       failures = 0;
       if (wasDown) {
         set("reconnecting");
-        setTimeout(() => set("online"), 1500);
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(() => {
+          if (!stopped && sequence === probeSequence && navigator.onLine) set("online");
+        }, 1500);
       } else {
         set(performance.now() - started > SLOW_MS ? "degraded" : "online");
       }
     } catch {
+      if (stopped || sequence !== probeSequence) return;
       failures += 1;
       set(failures >= 2 || !navigator.onLine ? "offline" : "degraded");
     } finally {
       clearTimeout(abort);
-      schedule();
+      if (activeController === controller) activeController = null;
+      if (!stopped && sequence === probeSequence) schedule();
     }
   }
 
   const onOffline = () => {
+    probeSequence += 1;
+    activeController?.abort();
+    activeController = null;
+    clearTimeout(settleTimer);
+    failures = Math.max(failures, 2);
     set("offline");
     schedule();
   };
   const onOnline = () => {
+    probeSequence += 1;
+    activeController?.abort();
+    activeController = null;
+    clearTimeout(settleTimer);
     set("reconnecting");
     clearTimeout(timer);
     timer = setTimeout(probe, 1200);
@@ -76,7 +100,11 @@ export function startNetworkMonitor(onChange) {
     probe,
     stop() {
       stopped = true;
+      probeSequence += 1;
+      activeController?.abort();
+      activeController = null;
       clearTimeout(timer);
+      clearTimeout(settleTimer);
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("online", onOnline);
       document.removeEventListener("visibilitychange", onVisible);

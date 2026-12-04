@@ -33,7 +33,7 @@ function ArtifactMarker({ discovery, isFound, isHint, isActive, onPick, animate,
     if (animate) ref.current.rotation.y = t * 0.85;
   });
 
-  const color = isFound ? "#1f6b48" : isHint ? "#ff5a36" : "#c8361b";
+  const color = isFound ? "#48bca8" : isHint ? "#ffb85c" : "#f06a3f";
   return (
     <group
       position={pos}
@@ -52,12 +52,12 @@ function ArtifactMarker({ discovery, isFound, isHint, isActive, onPick, animate,
       }}
     >
       <mesh ref={ref}>
-        <octahedronGeometry args={[0.26, 0]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={isFound ? 0.4 : 1.7} roughness={0.3} metalness={0.2} />
+        <icosahedronGeometry args={[0.22, 1]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={isFound ? 0.8 : 2.1} roughness={0.22} metalness={0.35} />
       </mesh>
       <mesh rotation-x={Math.PI / 2}>
-        <torusGeometry args={[0.38, 0.032, 8, 28]} />
-        <meshStandardMaterial color={isFound ? "#3fb07a" : "#ece8de"} emissive={isHint ? "#ff5a36" : "#000000"} emissiveIntensity={isHint ? 1.5 : 0} />
+        <torusGeometry args={[0.38, 0.026, 10, 32]} />
+        <meshStandardMaterial color={isFound ? "#48bca8" : "#dff7fb"} emissive={isHint ? "#ff7a50" : "#62a8b7"} emissiveIntensity={isHint ? 2.2 : 0.18} />
       </mesh>
       {/* Generous invisible hit sphere */}
       <mesh visible={false}>
@@ -88,13 +88,27 @@ function CutawayWorld({ found, hint, active, onPick, animate, dark, pickTitle })
   return (
     <>
       <color attach="background" args={[dark ? "#131716" : "#e9e4d9"]} />
-      <ambientLight intensity={0.85} />
-      <directionalLight position={[6, 8, 6]} intensity={1.3} color="#fff7ea" />
-      <directionalLight position={[-6, 3, -4]} intensity={0.5} color="#8ab2c2" />
+      <fog attach="fog" args={[dark ? "#071827" : "#dceaf0", 7, 16]} />
+      <hemisphereLight args={["#edfaff", "#1a3845", dark ? 1.2 : 1.8]} />
+      <ambientLight intensity={0.45} />
+      <directionalLight
+        position={[6, 9, 6]}
+        intensity={2.1}
+        color="#fff4df"
+        castShadow
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+      />
+      <pointLight position={[-4, 1.8, 2]} intensity={18} distance={7} decay={1.8} color="#57c8c0" />
+      <pointLight position={[4, 1.2, -2]} intensity={12} distance={7} decay={1.8} color="#77aee5" />
 
       {/* Sea & Chalk Marl Strata */}
       <mesh position={[0, 2.25, 0]} rotation-x={-Math.PI / 2} material={waterMat}>
         <planeGeometry args={[11, 6.4, 28, 16]} />
+      </mesh>
+      <mesh position={[0, -2.18, 0]} rotation-x={-Math.PI / 2} receiveShadow>
+        <planeGeometry args={[13, 9]} />
+        <meshStandardMaterial color={dark ? "#09151e" : "#6d7f88"} roughness={0.82} />
       </mesh>
       <mesh position={[0, 1.0, 0]}>
         <boxGeometry args={[10.8, 1.1, 6.0]} />
@@ -108,14 +122,14 @@ function CutawayWorld({ found, hint, active, onPick, animate, dark, pickTitle })
       {/* Twin rail bores */}
       {[-2.25, 2.25].map((x) => (
         <group key={x} position={[x, -0.58, 0]}>
-          <mesh rotation-x={Math.PI / 2}>
+          <mesh rotation-x={Math.PI / 2} castShadow receiveShadow>
             <cylinderGeometry args={[0.95, 0.95, 6.2, 28, 1, true]} />
-            <meshStandardMaterial color="#6a6862" roughness={0.88} side={THREE.DoubleSide} />
+            <meshStandardMaterial color="#6f7f84" roughness={0.72} metalness={0.12} side={THREE.DoubleSide} />
           </mesh>
           {[-2.4, -0.8, 0.8, 2.4].map((z) => (
             <mesh key={z} position={[0, 0, z]}>
               <torusGeometry args={[0.95, 0.045, 8, 28]} />
-              <meshStandardMaterial color="#1c1b18" />
+              <meshStandardMaterial color="#17354a" roughness={0.45} metalness={0.35} />
             </mesh>
           ))}
           <mesh position={[0, -0.68, 0]}>
@@ -178,7 +192,17 @@ function CutawayWorld({ found, hint, active, onPick, animate, dark, pickTitle })
         );
       })}
 
-      <OrbitControls enablePan={false} minDistance={5.5} maxDistance={13.5} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2 - 0.06} />
+      <OrbitControls
+        enablePan={false}
+        enableDamping
+        dampingFactor={0.07}
+        rotateSpeed={0.65}
+        zoomSpeed={0.7}
+        minDistance={5.5}
+        maxDistance={13.5}
+        minPolarAngle={0.35}
+        maxPolarAngle={Math.PI / 2 - 0.06}
+      />
     </>
   );
 }
@@ -188,7 +212,16 @@ export function TreasureHunt3D({ found, hint, active, onPick, pickTitle }) {
   const dark = useStore((s) => s.theme === "dark");
   return (
     <div className="treasure__3d">
-      <Canvas dpr={[1, 1.5]} camera={{ position: [5.4, 3.2, 6.8], fov: 42 }} gl={{ antialias: true }}>
+      <Canvas
+        dpr={[1, 1.5]}
+        shadows
+        camera={{ position: [5.8, 3.5, 7.4], fov: 38, near: 0.1, far: 30 }}
+        gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => {
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMappingExposure = 1.05;
+        }}
+      >
         <CutawayWorld
           found={found}
           hint={hint}

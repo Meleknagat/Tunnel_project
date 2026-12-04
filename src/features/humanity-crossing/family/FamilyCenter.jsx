@@ -36,8 +36,9 @@ export default function FamilyCenter() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
     const ctx = gsap.context(() => {
-      gsap.from(".family", { y: 34, opacity: 0, scale: .985, duration: .52, ease: "power3.out" });
-      gsap.from(".game-card", { y: 18, opacity: 0, stagger: .07, duration: .55, delay: .12, ease: "power3.out" });
+      gsap.from(panel.current, { y: 34, opacity: 0, scale: .985, duration: .52, ease: "power3.out" });
+      const cards = panel.current.querySelectorAll(".game-card");
+      if (cards.length) gsap.from(cards, { y: 18, opacity: 0, stagger: .07, duration: .55, delay: .12, ease: "power3.out" });
     }, panel);
     return () => ctx.revert();
   }, [view]);

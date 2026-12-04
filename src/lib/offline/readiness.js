@@ -67,7 +67,7 @@ export async function prepareOffline(onProgress) {
   let done = 0;
   const failed = [];
   for (const file of manifest.files) {
-    if (!(await cache.match(file.url))) {
+    if (!(await cache.match(file.url, { ignoreVary: true }))) {
       try {
         await cache.add(new Request(file.url, { cache: "reload" }));
       } catch {

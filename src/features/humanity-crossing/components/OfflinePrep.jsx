@@ -23,7 +23,18 @@ export function OfflinePrep() {
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState(null);
 
-  const check = useCallback(() => verifyOffline().then(setResult).catch(() => setResult(null)), []);
+  const check = useCallback(async () => {
+    try {
+      const next = await verifyOffline();
+      setResult(next);
+      if (next.status === "ready") setError(null);
+      return next;
+    } catch {
+      setResult(null);
+      setError(t("offline.error"));
+      return null;
+    }
+  }, [t]);
 
   useEffect(() => {
     check();
@@ -42,7 +53,7 @@ export function OfflinePrep() {
       setError(t("offline.error"));
     }
     setProgress(null);
-    check();
+    await check();
   };
 
   if (!offlineSupported()) {
