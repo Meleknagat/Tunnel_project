@@ -52,6 +52,11 @@ export const TUNNEL_IN = 0.05;
 export const TUNNEL_OUT = 0.95;
 export const TUNNEL_KM = 50.45; // real length of the Channel Tunnel (see docs/sources.md)
 
+export const PORTAL_ENTRY_SECONDS = 4;
+
+/** Start four seconds of normal-speed travel before the French tunnel portal. */
+export const journeyStartProgress = (mode) => Math.max(0, TUNNEL_IN - PORTAL_ENTRY_SECONDS / MODES[mode].duration);
+
 /** 0 at the French portal, 1 at the British portal (outbound then return); null outside the tunnel. */
 export function journeyAlong(progress) {
   if (progress < TUNNEL_IN || progress > TUNNEL_OUT) return null;

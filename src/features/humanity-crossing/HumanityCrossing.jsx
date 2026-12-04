@@ -41,7 +41,9 @@ export default function HumanityCrossing() {
   const [familyAttempt, setFamilyAttempt] = useState(0);
   const FamilyCenter = useMemo(() => lazy(() => import("./family/FamilyCenter")), [familyAttempt]);
   const dev = useRef(new URLSearchParams(window.location.search).has("dev")).current;
-  const offlinePreview = useRef(import.meta.env.DEV && new URLSearchParams(window.location.search).has("offlinePreview")).current;
+  const previewParams = useRef(new URLSearchParams(window.location.search)).current;
+  const offlinePreview = useRef(import.meta.env.DEV && previewParams.has("offlinePreview")).current;
+  const degradedPreview = useRef(import.meta.env.DEV && previewParams.has("degradedPreview")).current;
 
   // Event 1 — "Remous sous la Manche": a short, subtle shake of the interface
   useEffect(() => {
@@ -59,8 +61,8 @@ export default function HumanityCrossing() {
       update("journey", { status: "paused" });
       pushToast({ kind: "info", title: "toast.restored.title", message: "toast.restored.message", icon: "check" });
     }
-    if (offlinePreview) {
-      setState({ net: "offline" });
+    if (offlinePreview || degradedPreview) {
+      setState({ net: offlinePreview ? "offline" : "degraded" });
       update("ui", { offlineEntry: true, family: null, inspecting: null, settings: false });
       return () => {
         setState({ net: "online" });
@@ -73,10 +75,10 @@ export default function HumanityCrossing() {
       const needsOfflineEntry =
         ["intro", "map", "arrival"].includes(currentJourney.screen) ||
         (currentJourney.screen === "journey" && currentJourney.status !== "running");
-      if (next === "offline" && needsOfflineEntry) {
+      if ((next === "offline" || next === "degraded") && needsOfflineEntry) {
         update("ui", { offlineEntry: true, family: null, inspecting: null, settings: false });
       }
-      if (next === "reconnecting" || next === "online") {
+      if (next === "online") {
         update("ui", { offlineEntry: false });
         const journey = getState().journey;
         if (journey.screen === "journey" && journey.status === "running") {
@@ -102,7 +104,7 @@ export default function HumanityCrossing() {
     setRumble(running);
   }, [sound, running]);
 
-  if (net !== "offline") return null;
+  if (net === "online") return null;
 
   return (
     <div

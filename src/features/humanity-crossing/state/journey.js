@@ -1,4 +1,4 @@
-import { JOURNEY_EVENTS, MODES, derivedStateAt } from "../data/events";
+import { JOURNEY_EVENTS, MODES, derivedStateAt, journeyStartProgress } from "../data/events";
 import { DISCOVERIES } from "../data/discoveries";
 import { getState, saveNow, setState, update } from "./store";
 import { chime } from "../../../lib/sound";
@@ -79,11 +79,12 @@ function fire(event) {
 }
 
 export function startJourney(mode) {
-  clock.progress = 0;
+  const progress = journeyStartProgress(mode);
+  clock.progress = progress;
   setState({
     theme: "light",
     lang: "fr",
-    journey: { status: "running", screen: "journey", mode, progress: 0, fired: [] },
+    journey: { status: "running", screen: "journey", mode, progress, fired: [] },
   });
   update("ui", { family: null, inspecting: null, settings: false, toasts: [] });
   saveNow();
@@ -92,7 +93,7 @@ export function startJourney(mode) {
 export function enterOfflineJourney() {
   const current = getState();
   const canResume = current.journey.status !== "finished" && current.journey.progress > 0 && current.journey.progress < 1;
-  const progress = canResume ? current.journey.progress : 0;
+  const progress = canResume ? current.journey.progress : journeyStartProgress(current.journey.mode);
   const fired = canResume ? current.journey.fired : [];
   clock.progress = progress;
   setState({
@@ -172,7 +173,7 @@ function finish() {
 }
 
 export function exitToIntro() {
-  if (getState().net === "offline") {
+  if (getState().net !== "online") {
     beginOfflineMap();
     return;
   }

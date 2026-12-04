@@ -1,5 +1,56 @@
 # Offline test results
 
+## Run 11 — degraded connection and recovery
+
+`npm run build` passed. Browser checks ran on an isolated Vite origin (`127.0.0.1:5174`) so they
+could not alter the visitor's saved progress on the main preview. Chromium network emulation applied
+3 seconds of latency, then restored normal speed. Because the automated browser kept the page hidden,
+the recovery probe was triggered after emulating a visible tab.
+
+| Scenario | Steps | Result |
+|---|---|---|
+| Slow-connection takeover | Emulate 3 seconds of latency, then trigger a connection probe | ✅ monitor reports `degraded`; positive entry dialog and local-system notice appear |
+| Stable reconnection | Restore normal latency and allow a fresh probe | ✅ state returns online and the fallback unmounts; the actual host page is not part of this repository |
+| Degraded map-to-tunnel handoff | With `?degradedPreview&dev`, enter the route, advance through all four map stages, and open the tunnel | ✅ map completes; tunnel HUD and 3D canvas load |
+| Deployed host integration | Mount this module in the actual host website and repeat the handoff/reconnection | 🟡 not testable in this repository; the host application is not included |
+
+## Run 10 — Journey to 2046 production/offline smoke check
+
+On the production preview (`http://127.0.0.1:4173/`) with browser networking offline, the cached
+application rendered the existing 3D crossing, offline indicator, and restored journey UI.
+
+| Scenario | Steps | Result |
+|---|---|---|
+| Cached application | Inspect the production preview while browser networking is offline | ✅ application shell and 3D crossing rendered; offline indicator visible |
+| Journey 2046 offline entry | Open the Arrival entry and launch the new timeline while offline | 🟡 not verified in this check; reaching Arrival would alter the existing saved journey |
+
+## Run 9 — 3D tunnel portal timing
+
+The opening scene starts four seconds of normal-speed travel before the French portal. Journey
+speed and event positions remain unchanged; the starting progress is offset to place the train
+closer to the portal.
+
+| Scenario | Steps | Result |
+|---|---|---|
+| Journey clock | Advance from the configured start position in 60 Hz frame steps for 4 seconds | ✅ reaches the portal / event-2 threshold |
+| Demo and full modes | Check distance and progress over the opening four seconds | ✅ 96 m at the existing 24 m/s scene speed |
+
+## Run 8 — HUMANITY 2046 living museum integration
+
+The museum was added as an optional layer on the existing arrival and discovery flows. It uses
+local bilingual copy, inline SVG/CSS, and existing progress data; it adds no dependencies or remote
+assets. The existing FR/EN control is available in the museum header. `npm run build` passed; the
+generated precache manifest lists the hashed app JavaScript and stylesheet in the `app` group.
+
+| Scenario | Steps | Result |
+|---|---|---|
+| Arrival entry | Open the arrival screen and select “Explore the living museum” | ✅ French museum dialog opened |
+| Connection network | Select “Coopération internationale” | ✅ associated explanation appeared |
+| English, legacy reflection, discovery insights, mobile and offline reload | Not completed in the browser during this run | 🟡 implemented, verification remains |
+
+The museum is part of the existing offline app bundle. The production preview's museum-specific
+offline reload was not exercised in this run.
+
 ## Run 7 — light-theme contrast
 
 | Scenario | Steps | Result |
@@ -14,7 +65,7 @@ integration flow without changing normal online behavior.
 
 | Scenario | Steps | Result |
 |---|---|---|
-| 2D map handoff | Enter the route map, advance through all four stages, then open the tunnel | ✅ map stays 2D; numbered stage choices and Previous/Next controls work; explicit final action opens the journey |
+| 2D map handoff | Enter the route map, advance through all four stages, then open the tunnel | ✅ map stays 2D; numbered stage choices and Previous/Next controls work; final action plays a 2-second portal transition before entering the journey |
 | Localization | Switch the map between English and French | ✅ stage headings and controls translate; no connection-outage messaging is shown |
 | 3D tunnel | Open the journey with 3D selected in Display settings | ✅ Three.js canvas renders the tunnel and journey HUD |
 

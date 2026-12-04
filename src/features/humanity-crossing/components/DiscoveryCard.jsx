@@ -5,6 +5,7 @@ import { useStore } from "../state/store";
 import { useT, usePick } from "../hooks/useT";
 import { hasWebGL } from "../../../lib/webgl";
 import { Pictogram } from "./Pictogram";
+import { HumanityInsight } from "./HumanityInsight";
 
 const SpecimenViewer3D = lazy(() => import("../scene/SpecimenViewer3D"));
 
@@ -61,6 +62,7 @@ export function DiscoveryCard() {
         <p className="kicker">{t("discovery.kicker")}</p>
         <h2 id="discovery-title">{pick(discovery.title)}</h2>
         <p>{pick(discovery.fact)}</p>
+        <HumanityInsight discoveryId={discovery.id} />
         <p className="discovery-card__count">{t("discovery.count", { n: found.length, total: DISCOVERIES.length })}</p>
         <button ref={button} type="button" className="button button--primary" onClick={closeInspection}>
           {t("discovery.continue")}

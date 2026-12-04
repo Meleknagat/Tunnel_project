@@ -1350,3 +1350,23 @@
   min-width: 0;
   justify-content: center;
 }
+
+.hc .map-intro--offline.is-entering .descend__ring {
+  animation: offline-tunnel-dive 2s var(--ease-cinema) forwards;
+}
+
+.hc .map-intro--offline.is-entering .map-intro__top,
+.hc .map-intro--offline.is-entering .map-intro__panel {
+  animation: offline-tunnel-controls-out .35s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes offline-tunnel-dive {
+  0% { opacity: .2; transform: scale(.2); }
+  28% { opacity: 1; }
+  100% { opacity: 0; transform: scale(8); }
+}
+
+@keyframes offline-tunnel-controls-out {
+  to { opacity: 0; transform: translateY(10px); }
+}

@@ -44,6 +44,7 @@ const ROUTE = `M${FOLKESTONE.join(",")} Q${project([51.03, 1.45]).join(",")} ${C
 
 const STEPS = ["map", "route", "section", "descend"];
 const STEP_MS = 5200;
+const TUNNEL_TRANSITION_MS = 2000;
 
 function MapIntro2DVisual() {
   const t = useT();
@@ -115,29 +116,46 @@ export function MapIntro() {
   const net = useStore((s) => s.net);
   const [step, setStep] = useState(0);
   const [autoplay, setAutoplay] = useState(true);
+  const [isEntering, setIsEntering] = useState(false);
   const mode = getState().journey.mode;
-  const offline = net === "offline";
-  const begin = () => (offline ? enterOfflineJourney() : startJourney(mode));
-  const use3d = !offline && view !== "2d" && hasWebGL();
+  const localMode = net !== "online";
+  const begin = () => {
+    if (localMode) {
+      setIsEntering(true);
+      return;
+    }
+    startJourney(mode);
+  };
+  const use3d = !localMode && view !== "2d" && hasWebGL();
 
   useEffect(() => {
-    if (!autoplay || offline) return;
+    if (!isEntering) return;
+    const timer = window.setTimeout(enterOfflineJourney, reducedMotion ? 0 : TUNNEL_TRANSITION_MS);
+    return () => window.clearTimeout(timer);
+  }, [isEntering, reducedMotion]);
+
+  useEffect(() => {
+    if (!autoplay || localMode) return;
     const delay = reducedMotion ? 900 : STEP_MS;
     const timer = setTimeout(() => (step < STEPS.length - 1 ? setStep(step + 1) : begin()), delay);
     return () => clearTimeout(timer);
-  }, [step, autoplay, offline, reducedMotion]);
+  }, [step, autoplay, localMode, reducedMotion]);
 
   useEffect(() => {
-    const onKey = (event) => !offline && event.key === "Escape" && begin();
+    const onKey = (event) => !localMode && event.key === "Escape" && begin();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [offline, mode]);
+  }, [localMode, mode]);
 
   const name = STEPS[step];
   const fallback2d = <MapIntro2DVisual />;
 
   return (
-    <main id="main" className={`map-intro map-intro--${name}${offline ? " map-intro--offline" : ""}${reducedMotion ? " is-still" : ""}`}>
+    <main
+      id="main"
+      aria-busy={isEntering || undefined}
+      className={`map-intro map-intro--${name}${localMode ? " map-intro--offline" : ""}${isEntering ? " is-entering" : ""}${reducedMotion ? " is-still" : ""}`}
+    >
       {use3d ? (
         <MapBoundary fallback={fallback2d}>
           <Suspense fallback={fallback2d}>
@@ -148,8 +166,8 @@ export function MapIntro() {
         fallback2d
       )}
 
-      <header className={`map-intro__top${offline ? " map-intro__top--offline" : ""}`}>
-        {offline ? (
+      <header className={`map-intro__top${localMode ? " map-intro__top--offline" : ""}`}>
+        {localMode ? (
           <>
             <span className="map-intro__offline-label">{t("offline.entry.status")}</span>
             <LanguageToggle />
@@ -167,7 +185,7 @@ export function MapIntro() {
       </header>
 
       <section className="map-intro__panel sheet" aria-live="polite">
-        {offline ? (
+        {localMode ? (
           <>
             <p className="kicker">{t("offline.map.kicker", { n: step + 1, total: STEPS.length })}</p>
             <h1>{t(`map.${name}.title`)}</h1>
@@ -182,8 +200,8 @@ export function MapIntro() {
             <p className="fine-print">{t("map.schematic")}</p>
           </>
         )}
-        <div className="map-intro__dots" role={offline ? "group" : undefined} aria-label={offline ? t("map.stepList") : undefined}>
-          {offline
+        <div className="map-intro__dots" role={localMode ? "group" : undefined} aria-label={localMode ? t("map.stepList") : undefined}>
+          {localMode
             ? STEPS.map((s, i) => (
                 <button
                   key={s}
@@ -192,6 +210,7 @@ export function MapIntro() {
                   aria-label={t("map.step", { n: i + 1, total: STEPS.length })}
                   aria-current={i === step ? "step" : undefined}
                   onClick={() => setStep(i)}
+                  disabled={isEntering}
                 >
                   {String(i + 1).padStart(2, "0")}
                 </button>
@@ -200,18 +219,18 @@ export function MapIntro() {
                 <span key={s} className={i <= step ? "is-on" : ""} />
               ))}
         </div>
-        {offline ? (
+        {localMode ? (
           <div className={`map-intro__controls${step === STEPS.length - 1 ? " is-final" : ""}`}>
-            <button type="button" className="button button--ghost" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>
+            <button type="button" className="button button--ghost" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0 || isEntering}>
               <Icon name="back" size={16} />
               {t("map.prev")}
             </button>
             {step < STEPS.length - 1 ? (
-              <button type="button" className="button button--primary" onClick={() => setStep(step + 1)}>
+              <button type="button" className="button button--primary" onClick={() => setStep(step + 1)} disabled={isEntering}>
                 {t("map.next")}
               </button>
             ) : (
-              <button type="button" className="button button--primary" onClick={begin}>
+              <button type="button" className="button button--primary" onClick={begin} disabled={isEntering}>
                 {t("offline.map.enter")}
               </button>
             )}

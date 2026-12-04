@@ -1,39 +1,40 @@
 # The Humanity Crossing — Requirements checklist
 
-Scope (decided 2026-12-03): **only the Getlink / Eurotunnel challenge** is built. The HUMANITY 2046
-main specification is used for context, identity and future integration, not implemented.
+Scope: the Getlink / Eurotunnel challenge remains the core experience. An additive HUMANITY 2046
+living museum is integrated into the arrival and existing discovery-card flows; it does not replace
+the challenge, routes, games, progress, or offline behavior.
 
 Sources read in full:
 - `HUMANITY_2046_GETLINK_EUROTUNNEL_CHALLENGE_SPEC (2).md` — the challenge being built (Document B)
 - `HUMANITY_2046_Complete_Project_Specification_v2.md` — main theme and visual identity (Document A, context only)
 - Official page: https://nuitdelinfo.com/defis/01a212bd-b506-78ad-bfbb-aefd13f4b66c — matches Document B
 
-Status: ✅ done and tested in the browser · 🟡 done, partly tested · ❌ not done
+Status: ✅ done and tested in the browser · 🟡 implemented, partly tested · ❌ not done
 
 ## Official requirements (challenge page)
 
 | Requirement | Where | Status |
 |---|---|---|
 | Event 1 "Remous sous la Manche": screen shakes slightly | `HumanityCrossing.jsx` (`.is-shaking`), `JourneyCamera.jsx` (camera shake) | ✅ shake verified; reduced motion → static message verified |
-| Event 2 "Passage dans le tunnel": dark mode | `data/events.js` (`theme: "dark"`) → `<html data-theme>` | ✅ whole interface switches, persisted |
+| Event 2 "Passage dans le tunnel": dark mode | `data/events.js` (`theme: "dark"`) → `.hc[data-theme]` | ✅ crossing interface switches, persisted |
 | Event 3 "Contrôle britannique": English | `data/events.js` (`lang: "en"`), `data/i18n.js` | ✅ all UI incl. games; mid-quiz switch keeps state |
 | Event 4 "Retour côté français": French | same | ✅ tested offline |
-| Event 5 "Pause en famille": offline activity | `family/FamilyCenter.jsx` + 4 games | ✅ opened and played offline |
-| Works offline / heavily degraded | `public/sw.js`, `lib/offline/*` | ✅ see `offline-test-results.md` |
+| Event 5 "Pause en famille": offline activity | `family/FamilyCenter.jsx` + 7 activities | ✅ family hub and offline games verified |
+| Works offline / heavily degraded | `public/sw.js`, `lib/offline/*`, `HumanityCrossing.jsx` | 🟡 production offline flow tested; degraded fallback UI tested with a dev preview; real throttled-network test pending |
 | Main product's essentials keep working | the whole crossing works offline (it is the product here) | ✅ |
-| Clear messages, instant understanding | numbered event toasts ("Événement 1/5"), connection pill, status card | ✅ |
-| Coherent with the main theme | HUMANITY 2046 mark and "Carnet de traversée" identity (`docs/design-direction.md`); self-contained module | ✅ (integration itself is future work) |
-| Family-friendly, ideally FR/EN | 4 games, all bilingual | ✅ |
+| Clear messages, instant understanding | numbered event bulletins, localized network-state bulletins and status labels | ✅ |
+| Coherent with the main theme and host app | HUMANITY 2046 mark and "Carnet de traversée" identity; module stays hidden on a healthy connection | 🟡 host-site mounting/return flow still needs validation in the integrating app |
+| Family-friendly, ideally FR/EN | 7 activities with French/English UI | ✅ |
 
 ## Document B requirements
 
 | § | Requirement | Status |
 |---|---|---|
-| 4.3 A | Intro, "Prepare for offline use", honest readiness checklist, 3D/2D choice, no account | ✅ readiness read entry by entry from Cache Storage |
+| 4.3 A | Intro, "Prepare for offline use", readiness checklist, 3D/2D choice, no account | 🟡 readiness code remains available in `OfflinePrep`, but the host fallback intentionally skips the standalone intro; production cache readiness is verified by the service worker |
 | 4.3 B | Short boarding transition, visible exit | ✅ skippable 4-step map intro; Exit in the HUD |
 | 4.3 C | Tunnel with rings, forward movement, progress (not a fake tracker), connection state | ✅ |
 | 4.3 F | Arrival summary, progress kept, return | ✅ |
-| 5.6 | Experience mode + demo mode (< 2 min for all 5) + dev trigger | ✅ demo ≈ 110 s; markers replay any event; `?dev` panel |
+| 5.6 | Experience mode + demo mode (< 2 min for all 5) + dev trigger | 🟡 event test panel works with a local preview; the host fallback intentionally uses the guided map flow rather than exposing the standalone demo selector |
 | 6.1 | Precache shell, JS/CSS, icons, 3D, translations, games; IndexedDB; readiness states | ✅ |
 | 6.3–6.4 | Service worker, versioned caches, old caches cleaned, manifest | ✅ (current + previous version kept) |
 | 6.6 | online / degraded / offline / reconnecting, no constant pinging, backoff | ✅ 3-byte probe every 30 s, 4→30 s backoff when down |
@@ -43,7 +44,7 @@ Status: ✅ done and tested in the browser · 🟡 done, partly tested · ❌ no
 | 9.2 | Exact FR/EN connection messages | ✅ copied verbatim |
 | 9.4 | Theme stored; manual override available | ✅ settings panel |
 | 12 | Keyboard, focus, contrast, reduced motion, 2D fallback, mute | 🟡 implemented; screen-reader run not done |
-| 13 | Offline scenarios A–F | 🟡 A, B, D, E, F tested; C (throttled network) only by code review |
+| 13 | Offline scenarios A–F | 🟡 A, B, D, E, F tested; degraded UI simulation tested; C (real throttled network) still pending |
 
 ## Master prompt extras
 
@@ -68,3 +69,27 @@ Status: ✅ done and tested in the browser · 🟡 done, partly tested · ❌ no
 | Local fonts, precached | `fonts/*.woff2` (group `app`) | ✅ |
 | New 3D assets precached and in the readiness check | `vite.config.js` group `models`, `lib/offline/readiness.js`, `OfflinePrep.jsx` | ✅ |
 | FR/EN for all new text | `data/i18n.js` | ✅ |
+
+## HUMANITY 2046 living museum (2026-12-04)
+
+| Addition | Where | Status |
+|---|---|---|
+| Optional living museum entry after a crossing | `components/Arrival.jsx` → `components/HumanityMuseum.jsx` | 🟡 French entry and connection selection verified; see Run 8 |
+| Interactive connections between the tunnel and human achievement | `components/HumanityConnectionMap.jsx`, `data/museum.js` | 🟡 French node selection verified; full keyboard/mobile pass remains |
+| Existing FR/EN control available inside the museum | `components/ConnectionPill.jsx` (`LanguageToggle`) | 🟡 implemented; browser verification remains |
+| Progress reflection derived from existing achievements and games | `components/HumanityLegacy.jsx`, `data/achievements.js` | 🟡 implemented; legacy and confirmation flow not fully browser-verified |
+| Interpretive prompts on selected existing discoveries | `components/DiscoveryCard.jsx`, `components/HumanityInsight.jsx` | 🟡 implemented; browser verification remains |
+| Local-only content, no new dependencies or remote assets | `components/museum.css`, `data/i18n.js` | ✅ build-time precaching uses the existing Vite/service-worker pipeline |
+
+## The Journey to 2046 (2026-12-04)
+
+| Addition | Where | Status |
+|---|---|---|
+| Independent entry point on the arrival screen; existing navigation remains unchanged | `components/Arrival.jsx` | ✅ opened and verified in browser |
+| Interactive 2006–2046 year slider and four chapters | `components/Journey2046.jsx`, `data/journey2046.js` | ✅ year and chapter selection verified in browser |
+| Historical milestones with in-app source links | `data/journey2046.js` | ✅ historical source link verified in browser; sourced from Apple, IBM, UN, DeepMind, NASA, WHO, UNESCO, IEA and European Commission |
+| Future visions labelled possible / ambitious / speculative with uncertainty notes | `data/journey2046.js` | ✅ scenarios are explicitly not forecasts |
+| Bilingual interface, responsive layout and reduced-motion styling | `components/Journey2046.jsx`, `components/journey2046.css` | 🟡 English switch and 390 × 844 mobile layout verified; reduced-motion styling implemented but not separately tested |
+| Visitor idea saved under a feature-specific localStorage key | `components/Journey2046.jsx` | ✅ does not read or modify existing journey/game progress |
+| No remote assets, API calls or new dependencies | `components/Journey2046.jsx`, `components/journey2046.css` | ✅ included in the existing build/precache pipeline |
+| Timeline available after offline reload | `components/Journey2046.jsx` | 🟡 app shell and 3D crossing were seen offline; opening the timeline itself while offline remains unverified |

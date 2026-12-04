@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { OFFICIAL_EVENTS } from "../data/events";
 import { DISCOVERIES } from "../data/discoveries";
 import { beginOfflineMap, exitToIntro, openFamily, startJourney } from "../state/journey";
@@ -5,10 +6,14 @@ import { useStore } from "../state/store";
 import { useT } from "../hooks/useT";
 import { Icon } from "./Icon";
 import { Brand, TitleBlock } from "./Sheet";
+import { HumanityMuseum } from "./HumanityMuseum";
+import { Journey2046 } from "./Journey2046";
 
 /** End of the crossing: what happened, what was found, what is saved. */
 export function Arrival() {
   const t = useT();
+  const [museumOpen, setMuseumOpen] = useState(false);
+  const [journey2046Open, setJourney2046Open] = useState(false);
   const fired = useStore((s) => s.journey.fired);
   const mode = useStore((s) => s.journey.mode);
   const net = useStore((s) => s.net);
@@ -62,7 +67,18 @@ export function Arrival() {
         <p className="muted">{t("arrival.saved")}</p>
 
         <div className="intro__actions">
-          <button type="button" className="button button--primary" onClick={() => (net === "offline" ? beginOfflineMap() : startJourney(mode))}>
+          <button type="button" className="button button--primary journey2046-entry" onClick={() => setJourney2046Open(true)}>
+            <Icon name="layers" size={18} />
+            <span>
+              <strong>{t("journey2046.open")}</strong>
+              <small>{t("journey2046.subtitle")}</small>
+            </span>
+          </button>
+          <button type="button" className="button button--ghost" onClick={() => setMuseumOpen(true)}>
+            <Icon name="layers" size={18} />
+            {t("museum.open")}
+          </button>
+          <button type="button" className="button button--primary" onClick={() => (net === "online" ? startJourney(mode) : beginOfflineMap())}>
             <Icon name="loop" size={18} />
             {t("arrival.again")}
           </button>
@@ -77,6 +93,8 @@ export function Arrival() {
         </div>
       </section>
       <TitleBlock sheet="04" />
+      {museumOpen && <HumanityMuseum onClose={() => setMuseumOpen(false)} />}
+      {journey2046Open && <Journey2046 onClose={() => setJourney2046Open(false)} />}
     </main>
   );
 }

@@ -113,7 +113,7 @@ export function OfflinePrep() {
         </div>
       ) : (
         status !== "ready" && (
-          <button type="button" className="button button--ghost" onClick={prepare} disabled={net === "offline"}>
+          <button type="button" className="button button--ghost" onClick={prepare} disabled={net !== "online"}>
             <Icon name="download" size={18} />
             {t("offline.prepare")}
           </button>
