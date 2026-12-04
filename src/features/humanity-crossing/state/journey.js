@@ -89,6 +89,44 @@ export function startJourney(mode) {
   saveNow();
 }
 
+export function enterOfflineJourney() {
+  const current = getState();
+  const canResume = current.journey.status !== "finished" && current.journey.progress > 0 && current.journey.progress < 1;
+  const progress = canResume ? current.journey.progress : 0;
+  const fired = canResume ? current.journey.fired : [];
+  clock.progress = progress;
+  setState({
+    journey: {
+      ...current.journey,
+      status: "running",
+      screen: "journey",
+      progress,
+      fired,
+    },
+  });
+  update("ui", { offlineEntry: false, family: null, inspecting: null, settings: false });
+  saveNow();
+}
+
+export function beginOfflineMap() {
+  const current = getState();
+  const canResume =
+    current.journey.status !== "finished" &&
+    current.journey.progress > 0 &&
+    current.journey.progress < 1;
+  const progress = canResume ? current.journey.progress : 0;
+  clock.progress = progress;
+  update("journey", {
+    screen: "map",
+    status: "idle",
+    mode: canResume ? current.journey.mode : "journey",
+    progress,
+    fired: canResume ? current.journey.fired : [],
+  });
+  update("ui", { offlineEntry: false, family: null, inspecting: null, settings: false });
+  saveNow();
+}
+
 export function showMapIntro(mode) {
   update("journey", { screen: "map", mode, status: "idle" });
 }
@@ -134,6 +172,10 @@ function finish() {
 }
 
 export function exitToIntro() {
+  if (getState().net === "offline") {
+    beginOfflineMap();
+    return;
+  }
   update("journey", { screen: "intro", status: getState().journey.status === "running" ? "paused" : getState().journey.status, progress: clock.progress });
   update("ui", { family: null, inspecting: null, settings: false });
   saveNow();

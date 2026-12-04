@@ -5,9 +5,9 @@ import { useT } from "../hooks/useT";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { Icon } from "./Icon";
 
-const NET_ICON = { online: "wifi", degraded: "wifi-low", offline: "wifi-off", reconnecting: "wifi" };
+const NET_ICON = { online: "map", degraded: "map", offline: "map", reconnecting: "map" };
 
-/** Event and connection notices ("bulletins"). Announced politely to screen readers. */
+/** Event and system notices ("bulletins"). Announced politely to screen readers. */
 export function Toasts() {
   const toasts = useStore((s) => s.ui.toasts);
   const docked = useStore((s) => Boolean(s.ui.family) || Boolean(s.ui.inspecting) || s.journey.screen === "arrival" || s.journey.screen === "intro");
@@ -37,7 +37,7 @@ export function Toasts() {
           icon = NET_ICON[toast.net];
           title = t(`net.${toast.net}`);
           message = t(`net.${toast.net}.detail`);
-          tone = toast.net === "online" ? "ok" : `net bulletin--${toast.net}`;
+          tone = toast.net === "online" ? "ok" : "info";
         } else {
           title = t(toast.title);
           message = toast.message ? t(toast.message) : "";

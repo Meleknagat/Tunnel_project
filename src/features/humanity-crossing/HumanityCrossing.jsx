@@ -1,11 +1,10 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
-import { getState, setState, update, useStore } from "./state/store";
-import { pushToast, startLoop } from "./state/journey";
+import { getState, saveNow, setState, update, useStore } from "./state/store";
+import { beginOfflineMap, clock, pushToast, startLoop } from "./state/journey";
 import { startNetworkMonitor } from "../../lib/offline/network";
 import { setRumble } from "../../lib/sound";
 import { useReducedMotion } from "./hooks/useReducedMotion";
 import { useT } from "./hooks/useT";
-import { Intro } from "./components/Intro";
 import { MapIntro } from "./components/MapIntro";
 import { JourneyView } from "./components/JourneyView";
 import { Arrival } from "./components/Arrival";
@@ -30,8 +29,10 @@ export default function HumanityCrossing() {
   const theme = useStore((s) => s.theme);
   const screen = useStore((s) => s.journey.screen);
   const status = useStore((s) => s.journey.status);
+  const net = useStore((s) => s.net);
   const family = useStore((s) => s.ui.family);
   const inspecting = useStore((s) => s.ui.inspecting);
+  const offlineEntry = useStore((s) => s.ui.offlineEntry);
   const shakeAt = useStore((s) => s.ui.shakeAt);
   const sound = useStore((s) => s.prefs.sound);
   const reducedMotion = useReducedMotion();
@@ -40,18 +41,7 @@ export default function HumanityCrossing() {
   const [familyAttempt, setFamilyAttempt] = useState(0);
   const FamilyCenter = useMemo(() => lazy(() => import("./family/FamilyCenter")), [familyAttempt]);
   const dev = useRef(new URLSearchParams(window.location.search).has("dev")).current;
-
-  // theme + language on <html>, so the whole document (and the browser UI) follows
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#121615" : "#ece8de");
-  }, [theme]);
-  useEffect(() => {
-    document.documentElement.dataset.motion = reducedMotion ? "reduce" : "full";
-  }, [reducedMotion]);
+  const offlinePreview = useRef(import.meta.env.DEV && new URLSearchParams(window.location.search).has("offlinePreview")).current;
 
   // Event 1 — "Remous sous la Manche": a short, subtle shake of the interface
   useEffect(() => {
@@ -69,8 +59,31 @@ export default function HumanityCrossing() {
       update("journey", { status: "paused" });
       pushToast({ kind: "info", title: "toast.restored.title", message: "toast.restored.message", icon: "check" });
     }
+    if (offlinePreview) {
+      setState({ net: "offline" });
+      update("ui", { offlineEntry: true, family: null, inspecting: null, settings: false });
+      return () => {
+        setState({ net: "online" });
+        update("ui", { offlineEntry: false });
+      };
+    }
     const monitor = startNetworkMonitor((next, previous) => {
       setState({ net: next });
+      const currentJourney = getState().journey;
+      const needsOfflineEntry =
+        ["intro", "map", "arrival"].includes(currentJourney.screen) ||
+        (currentJourney.screen === "journey" && currentJourney.status !== "running");
+      if (next === "offline" && needsOfflineEntry) {
+        update("ui", { offlineEntry: true, family: null, inspecting: null, settings: false });
+      }
+      if (next === "reconnecting" || next === "online") {
+        update("ui", { offlineEntry: false });
+        const journey = getState().journey;
+        if (journey.screen === "journey" && journey.status === "running") {
+          update("journey", { screen: "intro", status: "paused", progress: clock.progress });
+          saveNow();
+        }
+      }
       if (previous === null) return;
       if (next === "offline") pushToast({ kind: "net", net: "offline" });
       if (next === "degraded") pushToast({ kind: "net", net: "degraded" });
@@ -89,15 +102,23 @@ export default function HumanityCrossing() {
     setRumble(running);
   }, [sound, running]);
 
+  if (net !== "offline") return null;
+
   return (
-    <div className={`hc${shaking ? " is-shaking" : ""}`}>
+    <div
+      className={`hc${shaking ? " is-shaking" : ""}`}
+      data-theme={theme}
+      data-motion={reducedMotion ? "reduce" : "full"}
+      lang={lang}
+    >
       <a className="skip-link" href="#main">
         {t("a11y.skip")}
       </a>
-      {screen === "intro" && <Intro />}
       {screen === "map" && <MapIntro />}
       {screen === "journey" && <JourneyView />}
       {screen === "arrival" && <Arrival />}
+
+      {offlineEntry && <OfflineEntry onEnter={beginOfflineMap} reducedMotion={reducedMotion} />}
 
       {family && (
         <ErrorBoundary inline onRetry={() => setFamilyAttempt((n) => n + 1)} onClose={closeFamily}>
@@ -110,5 +131,42 @@ export default function HumanityCrossing() {
       <Toasts />
       {dev && <DevPanel />}
     </div>
+  );
+}
+
+function OfflineEntry({ onEnter, reducedMotion }) {
+  const t = useT();
+  useEffect(() => {
+    const timer = window.setTimeout(onEnter, reducedMotion ? 900 : 4800);
+    return () => window.clearTimeout(timer);
+  }, [onEnter, reducedMotion]);
+
+  return (
+    <section className={`offline-entry${reducedMotion ? " is-still" : ""}`} role="alertdialog" aria-modal="true" aria-labelledby="offline-entry-title" aria-describedby="offline-entry-copy">
+      <div className="offline-entry__visual" aria-hidden="true">
+        <div className="offline-entry__rings">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+        <div className="offline-entry__track">
+          <span />
+        </div>
+      </div>
+      <div className="offline-entry__content">
+        <p className="offline-entry__status">{t("offline.entry.status")}</p>
+        <h1 id="offline-entry-title">{t("offline.entry.title")}</h1>
+        <p id="offline-entry-copy">{t("offline.entry.copy")}</p>
+        <div className="offline-entry__progress" aria-hidden="true">
+          <span />
+        </div>
+        <p className="offline-entry__caption">{t("offline.entry.caption")}</p>
+        <button type="button" className="offline-entry__button" onClick={onEnter} autoFocus>
+          {t("offline.entry.enter")}
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
   );
 }

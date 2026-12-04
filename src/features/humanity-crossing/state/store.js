@@ -16,12 +16,15 @@ export const initialState = {
     quiz: { best: {}, played: 0 },
     build: { completed: [] },
     memory: { best: {} },
+    escape: { completed: false, inProgress: false, bestMistakes: null, step: 0, mistakes: 0 },
+    dispatch: { completed: false, inProgress: false, bestMistakes: null, step: 0, mistakes: 0 },
+    explore: { visited: [] },
   },
   // transient
   net: "online",
   savedAt: null,
   storage: "pending", // pending | indexeddb | unavailable
-  ui: { family: null, inspecting: null, toasts: [], shakeAt: 0, settings: false, cardFor: null },
+  ui: { family: null, inspecting: null, toasts: [], shakeAt: 0, settings: false, cardFor: null, offlineEntry: false },
 };
 
 let state = initialState;
@@ -93,6 +96,9 @@ export async function hydrate() {
       }
       if (merged.games) {
         merged.games = { ...initialState.games, ...merged.games };
+        for (const key of ["escape", "dispatch", "explore"]) {
+          merged.games[key] = { ...initialState.games[key], ...(merged.games[key] ?? {}) };
+        }
       }
       state = { ...state, ...merged, storage: "indexeddb" };
     } else {

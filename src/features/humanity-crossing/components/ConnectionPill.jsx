@@ -2,18 +2,15 @@ import { setState, useStore } from "../state/store";
 import { useT } from "../hooks/useT";
 import { Icon } from "./Icon";
 
-const ICON = { online: "wifi", degraded: "wifi-low", offline: "wifi-off", reconnecting: "wifi" };
-
-/** Always-visible connection state as a small signal plate: icon + word, never colour alone. */
+/** Neutral route marker; network changes stay out of the visitor-facing interface. */
 export function ConnectionPill() {
-  const net = useStore((s) => s.net);
   const t = useT();
   return (
-    <span className={`signal-plate signal-plate--${net}`} title={t(`net.${net}.detail`)}>
+    <span className="signal-plate" title={t("journey.mode.detail")}>
       <span className="signal-plate__aspect" aria-hidden="true">
-        <Icon name={ICON[net]} size={14} />
+        <Icon name="map" size={14} />
       </span>
-      <span className="signal-plate__text">{t(`net.short.${net}`)}</span>
+      <span className="signal-plate__text">{t("journey.mode.label")}</span>
     </span>
   );
 }

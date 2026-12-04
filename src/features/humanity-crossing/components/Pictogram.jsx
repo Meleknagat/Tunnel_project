@@ -159,6 +159,27 @@ const P = {
       <path d="M5 8l4 8M15 8l4 8M19 8l-4 8" />
     </>
   ),
+  escape: (
+    <>
+      <path d="M4 21V10a8 8 0 0 1 16 0v11M8 21v-9a4 4 0 0 1 8 0v9" />
+      <path d="M2 21h20M12 14v3" />
+      <circle cx="12" cy="12" r=".7" />
+    </>
+  ),
+  dispatch: (
+    <>
+      <path d="M3 21h18M5 21V8h14v13M8 8V4h8v4" />
+      <circle cx="9" cy="12" r="1.5" />
+      <circle cx="15" cy="12" r="1.5" />
+      <path d="M9 15v3M15 15v3M12 4V2" />
+    </>
+  ),
+  explore: (
+    <>
+      <path d="M4 4h16v16H4zM8 20v-6a4 4 0 0 1 8 0v6" />
+      <path d="M7 8h.1M17 8h.1M10 17h4" />
+    </>
+  ),
   // ---- misc
   question: <path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3v.8M12 18.5v.5" />,
   star: <path d="M12 3l2.6 6 6.4.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.2 1.4-6.3L3 9.6 9.4 9Z" />,

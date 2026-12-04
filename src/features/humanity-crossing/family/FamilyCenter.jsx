@@ -11,6 +11,8 @@ import { TreasureHunt } from "./TreasureHunt";
 import { Quiz } from "./Quiz";
 import { BuildCrossing } from "./BuildCrossing";
 import { Memory } from "./Memory";
+import { OfflineDecisionGame } from "./OfflineDecisionGame";
+import { TunnelSurvey } from "./TunnelSurvey";
 import "./family.css";
 import "../premium.css";
 
@@ -19,9 +21,12 @@ const GAMES = [
   { id: "quiz" },
   { id: "build" },
   { id: "memory" },
+  { id: "escape" },
+  { id: "dispatch" },
+  { id: "explore" },
 ];
 
-/** Event 5 — "Pause en famille": four games that need no network at all. */
+/** Event 5 — "Pause en famille": offline games for all ages. */
 export default function FamilyCenter() {
   const t = useT();
   const view = useStore((s) => s.ui.family);
@@ -61,6 +66,17 @@ export default function FamilyCenter() {
     quiz: t("family.best", { n: Math.max(0, ...Object.values(games.quiz.best)) }),
     build: `${games.build.completed.length}/${BUILD_LEVELS.length}`,
     memory: t("family.best", { n: Math.max(0, ...Object.values(games.memory.best).map((b) => b.score ?? 0)) }),
+    escape: games.escape.inProgress
+      ? t("game.progress.inProgress")
+      : games.escape.completed
+        ? t("game.progress.complete")
+        : t("game.progress.new"),
+    dispatch: games.dispatch.inProgress
+      ? t("game.progress.inProgress")
+      : games.dispatch.completed
+        ? t("game.progress.complete")
+        : t("game.progress.new"),
+    explore: t("game.explore.visitedCount", { n: games.explore.visited.length }),
   };
 
   return (
@@ -115,6 +131,8 @@ export default function FamilyCenter() {
           {view === "quiz" && <Quiz />}
           {view === "build" && <BuildCrossing />}
           {view === "memory" && <Memory />}
+          {(view === "escape" || view === "dispatch") && <OfflineDecisionGame gameId={view} />}
+          {view === "explore" && <TunnelSurvey />}
         </div>
       </div>
     </div>

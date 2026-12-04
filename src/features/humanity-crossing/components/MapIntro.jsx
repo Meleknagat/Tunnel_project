@@ -1,6 +1,6 @@
 import { Component, Suspense, lazy, useEffect, useState } from "react";
 import { getState, useStore } from "../state/store";
-import { startJourney } from "../state/journey";
+import { enterOfflineJourney, startJourney } from "../state/journey";
 import { useT } from "../hooks/useT";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { hasWebGL } from "../../../lib/webgl";
@@ -112,29 +112,32 @@ export function MapIntro() {
   const t = useT();
   const reducedMotion = useReducedMotion();
   const view = useStore((s) => s.prefs.view);
+  const net = useStore((s) => s.net);
   const [step, setStep] = useState(0);
   const [autoplay, setAutoplay] = useState(true);
   const mode = getState().journey.mode;
-  const begin = () => startJourney(mode);
-  const use3d = view !== "2d" && hasWebGL();
+  const offline = net === "offline";
+  const begin = () => (offline ? enterOfflineJourney() : startJourney(mode));
+  const use3d = !offline && view !== "2d" && hasWebGL();
 
   useEffect(() => {
-    if (!autoplay) return;
-    const timer = setTimeout(() => (step < STEPS.length - 1 ? setStep(step + 1) : begin()), STEP_MS);
+    if (!autoplay || offline) return;
+    const delay = reducedMotion ? 900 : STEP_MS;
+    const timer = setTimeout(() => (step < STEPS.length - 1 ? setStep(step + 1) : begin()), delay);
     return () => clearTimeout(timer);
-  }, [step, autoplay]);
+  }, [step, autoplay, offline, reducedMotion]);
 
   useEffect(() => {
-    const onKey = (event) => event.key === "Escape" && begin();
+    const onKey = (event) => !offline && event.key === "Escape" && begin();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [offline, mode]);
 
   const name = STEPS[step];
   const fallback2d = <MapIntro2DVisual />;
 
   return (
-    <main id="main" className={`map-intro map-intro--${name}${reducedMotion ? " is-still" : ""}`}>
+    <main id="main" className={`map-intro map-intro--${name}${offline ? " map-intro--offline" : ""}${reducedMotion ? " is-still" : ""}`}>
       {use3d ? (
         <MapBoundary fallback={fallback2d}>
           <Suspense fallback={fallback2d}>
@@ -145,48 +148,101 @@ export function MapIntro() {
         fallback2d
       )}
 
-      <header className="map-intro__top">
-        <Brand small subtitle="The Humanity Crossing" />
-        <div className="masthead__tools">
-          <span className="sheet-tag">02/04</span>
-          <ConnectionPill />
-          <LanguageToggle />
-        </div>
+      <header className={`map-intro__top${offline ? " map-intro__top--offline" : ""}`}>
+        {offline ? (
+          <>
+            <span className="map-intro__offline-label">{t("offline.entry.status")}</span>
+            <LanguageToggle />
+          </>
+        ) : (
+          <>
+            <Brand small subtitle="The Humanity Crossing" />
+            <div className="masthead__tools">
+              <span className="sheet-tag">02/04</span>
+              <ConnectionPill />
+              <LanguageToggle />
+            </div>
+          </>
+        )}
       </header>
 
       <section className="map-intro__panel sheet" aria-live="polite">
-        <p className="kicker">{t("map.step", { n: step + 1, total: STEPS.length })}</p>
-        <h1>{t(`map.${name}.title`)}</h1>
-        <p>{t(`map.${name}.text`)}</p>
-        <p className="fine-print">{t("map.schematic")}</p>
-        <div className="map-intro__dots" aria-hidden="true">
-          {STEPS.map((s, i) => (
-            <span key={s} className={i <= step ? "is-on" : ""} />
-          ))}
+        {offline ? (
+          <>
+            <p className="kicker">{t("offline.map.kicker", { n: step + 1, total: STEPS.length })}</p>
+            <h1>{t(`map.${name}.title`)}</h1>
+            <p>{t(`map.${name}.text`)}</p>
+            <p className="fine-print">{t("map.schematic")}</p>
+          </>
+        ) : (
+          <>
+            <p className="kicker">{t("map.step", { n: step + 1, total: STEPS.length })}</p>
+            <h1>{t(`map.${name}.title`)}</h1>
+            <p>{t(`map.${name}.text`)}</p>
+            <p className="fine-print">{t("map.schematic")}</p>
+          </>
+        )}
+        <div className="map-intro__dots" role={offline ? "group" : undefined} aria-label={offline ? t("map.stepList") : undefined}>
+          {offline
+            ? STEPS.map((s, i) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={i === step ? "is-on" : ""}
+                  aria-label={t("map.step", { n: i + 1, total: STEPS.length })}
+                  aria-current={i === step ? "step" : undefined}
+                  onClick={() => setStep(i)}
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </button>
+              ))
+            : STEPS.map((s, i) => (
+                <span key={s} className={i <= step ? "is-on" : ""} />
+              ))}
         </div>
-        <div className="map-intro__controls">
-          <button type="button" className="button button--ghost" onClick={() => { setAutoplay(false); setStep(Math.max(0, step - 1)); }} disabled={step === 0}>
-            <Icon name="back" size={16} />
-            {t("map.prev")}
-          </button>
-          <button type="button" className="button button--ghost" onClick={() => setAutoplay(!autoplay)} aria-pressed={!autoplay}>
-            <Icon name={autoplay ? "pause" : "play"} size={16} />
-            {autoplay ? t("map.pause") : t("map.play")}
-          </button>
-          {step < STEPS.length - 1 ? (
-            <button type="button" className="button button--ghost" onClick={() => { setAutoplay(false); setStep(step + 1); }}>
-              {t("map.next")}
-              <Icon name="arrow" size={16} />
+        {offline ? (
+          <div className={`map-intro__controls${step === STEPS.length - 1 ? " is-final" : ""}`}>
+            <button type="button" className="button button--ghost" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>
+              <Icon name="back" size={16} />
+              {t("map.prev")}
             </button>
-          ) : (
-            <button type="button" className="button button--primary" onClick={begin}>
-              {t("map.board")}
+            {step < STEPS.length - 1 ? (
+              <button type="button" className="button button--primary" onClick={() => setStep(step + 1)}>
+                {t("map.next")}
+              </button>
+            ) : (
+              <button type="button" className="button button--primary" onClick={begin}>
+                {t("offline.map.enter")}
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="map-intro__controls">
+              <button type="button" className="button button--ghost" onClick={() => { setAutoplay(false); setStep(Math.max(0, step - 1)); }} disabled={step === 0}>
+                <Icon name="back" size={16} />
+                {t("map.prev")}
+              </button>
+              <button type="button" className="button button--ghost" onClick={() => setAutoplay(!autoplay)} aria-pressed={!autoplay}>
+                <Icon name={autoplay ? "pause" : "play"} size={16} />
+                {autoplay ? t("map.pause") : t("map.play")}
+              </button>
+              {step < STEPS.length - 1 ? (
+                <button type="button" className="button button--ghost" onClick={() => { setAutoplay(false); setStep(step + 1); }}>
+                  {t("map.next")}
+                  <Icon name="arrow" size={16} />
+                </button>
+              ) : (
+                <button type="button" className="button button--primary" onClick={begin}>
+                  {t("map.board")}
+                </button>
+              )}
+            </div>
+            <button type="button" className="link-button" onClick={begin}>
+              {t("map.skip")}
             </button>
-          )}
-        </div>
-        <button type="button" className="link-button" onClick={begin}>
-          {t("map.skip")}
-        </button>
+          </>
+        )}
       </section>
     </main>
   );

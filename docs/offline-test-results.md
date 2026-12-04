@@ -1,5 +1,66 @@
 # Offline test results
 
+## Run 7 — light-theme contrast
+
+| Scenario | Steps | Result |
+|---|---|---|
+| Light-mode HUD and settings | Open the tunnel, switch Theme to Light, and inspect text and controls | ✅ dark text is legible on the light HUD and settings panel; inactive segmented controls remain readable |
+| Dark-mode regression | Switch Theme back to Dark | ✅ HUD and settings return to the dark palette with light text |
+
+## Run 6 — map-to-tunnel handoff
+
+The Vite development preview was opened with `?offlinePreview` to exercise the
+integration flow without changing normal online behavior.
+
+| Scenario | Steps | Result |
+|---|---|---|
+| 2D map handoff | Enter the route map, advance through all four stages, then open the tunnel | ✅ map stays 2D; numbered stage choices and Previous/Next controls work; explicit final action opens the journey |
+| Localization | Switch the map between English and French | ✅ stage headings and controls translate; no connection-outage messaging is shown |
+| 3D tunnel | Open the journey with 3D selected in Display settings | ✅ Three.js canvas renders the tunnel and journey HUD |
+
+The selected display preference is preserved; visitors with 2D selected continue
+to get the accessible 2D tunnel. The development preview does not exercise
+service-worker caching.
+
+## Run 5 — offline-module integration boundary
+
+`npm run build` passed after scoping feature styles and theme, language, and motion
+behavior inside the `.hc` root. On the production preview, the online page rendered no
+feature content; browser inspection confirmed the host `body` kept a transparent
+background and no Humanity Crossing theme token was applied to `documentElement`.
+
+| Scenario | Steps | Result |
+|---|---|---|
+| Online integration | Open the production preview online | ✅ root is empty; host body styles and theme tokens are unchanged |
+| Offline entry | Simulate connection loss | ✅ bilingual-ready offline entry notice appears; auto-advance reaches the journey |
+| Map handoff | Observe offline map sequence in the production preview | ✅ map sequence proceeds into the tunnel; cached Three.js module loads |
+
+The browser's service worker served the prior generated CSS during this run; the final
+selector-scoping rewrite was validated by the successful build and stylesheet parsing.
+Production offline reload and cached 3D coverage are also documented in Run 3.
+
+For a visible local development preview without changing browser network settings, open
+`http://localhost:5173/?offlinePreview`. This opt-in override is enabled only in Vite
+development mode; normal online integration behavior is unchanged.
+
+## Run 4 — offline handoff and additional games
+
+`npm run build` passed. The generated precache manifest includes the updated
+`FamilyCenter` JavaScript and stylesheet in the `games` group.
+
+Browser checks on the Vite development server (`http://localhost:5173`):
+
+| Scenario | Steps | Result |
+|---|---|---|
+| New games | Played Emergency Protocol and Train Control through all three scenarios; tested incorrect-answer retry | ✅ completion feedback and best-mistake record shown |
+| Tunnel survey | Inspected each of the four checkpoints | ✅ all facts shown and 4/4 completion feedback displayed |
+| Localization | Opened the hub and new games in French and English | ✅ translated titles, instructions, prompts, and feedback |
+| Persistence | Reloaded after game completion; then reloaded again during a replay at step 2 with one mistake | ✅ completion and partial-game progress restored |
+| Connection loss | Simulated offline while on the introduction | ✅ offline notice → map sequence → tunnel; Vite could not load its uncached 3D module and correctly fell back to the existing 2D view |
+
+The development server has no service worker, so this run does not re-verify a
+production offline reload or cached 3D chunk. Those remain covered by Run 3.
+
 ## Run 3 — 2026-12-04, latest production build
 
 `npm run build` + `npm run preview` on a fresh origin, tested in Chromium with its network

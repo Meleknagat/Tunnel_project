@@ -1,6 +1,6 @@
 import { OFFICIAL_EVENTS } from "../data/events";
 import { DISCOVERIES } from "../data/discoveries";
-import { exitToIntro, openFamily, startJourney } from "../state/journey";
+import { beginOfflineMap, exitToIntro, openFamily, startJourney } from "../state/journey";
 import { useStore } from "../state/store";
 import { useT } from "../hooks/useT";
 import { Icon } from "./Icon";
@@ -11,6 +11,7 @@ export function Arrival() {
   const t = useT();
   const fired = useStore((s) => s.journey.fired);
   const mode = useStore((s) => s.journey.mode);
+  const net = useStore((s) => s.net);
   const games = useStore((s) => s.games);
   const quizBest = Math.max(0, ...Object.values(games.quiz.best));
   const memoryBest = Math.max(0, ...Object.values(games.memory.best).map((b) => b.score ?? 0));
@@ -61,7 +62,7 @@ export function Arrival() {
         <p className="muted">{t("arrival.saved")}</p>
 
         <div className="intro__actions">
-          <button type="button" className="button button--primary" onClick={() => startJourney(mode)}>
+          <button type="button" className="button button--primary" onClick={() => (net === "offline" ? beginOfflineMap() : startJourney(mode))}>
             <Icon name="loop" size={18} />
             {t("arrival.again")}
           </button>
